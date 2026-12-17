@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سامانه هوشمند رادین | ارزیابی چندمعیاره اصالت متون علمی فارسی</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Executive Header -->
+  <header class="bg-gradient-to-l from-slate-950 via-indigo-950 to-slate-900 text-white shadow-lg border-b border-indigo-500/30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-4 pb-3 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 via-blue-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/30 font-black text-xl">
+          ر
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">سامانه هوشمند «رادین»</h1>
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/25 border border-indigo-400/40 text-indigo-200">
+              ارزیابی کارگروه تخصصی ایرانداک
+            </span>
+          </div>
+          <p class="text-xs text-slate-300 mt-0.5">
+            پلتفرم چندمعیاره و تبیین‌پذیر ارزیابی ریسک تولید ماشینی، سبک‌سنجی درون‌متنی، ترجمه معکوس و ممیزی برخط استنادها
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <span id="runtimeBadge" class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-200">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          در حال بررسی وضعیت سرور...
+        </span>
+        <button id="printBtn" onclick="window.print()" class="hidden text-xs font-semibold px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white shadow transition cursor-pointer">
+          چاپ / ذخیره PDF کارنامه
+        </button>
+      </div>
+    </div>
+
+    <!-- 3-Tab Navigation Subbar -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-2 border-t border-white/10 pt-2 pb-2 overflow-x-auto">
+      <button type="button" data-tab="analyze" class="nav-tab nav-tab-active text-xs font-bold px-4 py-2 rounded-lg transition cursor-pointer whitespace-nowrap">
+        ۱. تحلیل و ارزیابی سند
+      </button>
+      <button type="button" data-tab="benchmark" class="nav-tab text-xs font-bold px-4 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition cursor-pointer whitespace-nowrap">
+        ۲. آزمایشگاه بنچمارک ۶ سناریو
+      </button>
+      <button type="button" data-tab="api" class="nav-tab text-xs font-bold px-4 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition cursor-pointer whitespace-nowrap">
+        ۳. واسط اتصال همانندجو (API)
+      </button>
+    </div>
+  </header>
+
+  <!-- Print-only Official Header -->
+  <div class="hidden print-only border-b-2 border-slate-800 pb-3 mb-6">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-xl font-bold text-slate-900">کارنامه تحلیلی شواهد اصالت متن علمی — سامانه «رادین»</h2>
+        <p class="text-xs text-slate-600 mt-1">پژوهشگاه علوم و فناوری اطلاعات ایران (ایرانداک) — گزارش پشتیبان تصمیم داور</p>
+      </div>
+      <div class="text-left text-xs text-slate-600">
+        <p>نسخه: ارزیابی چندلایه XAI</p>
+        <p id="printDate"></p>
+      </div>
+    </div>
+  </div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- ==================== TAB 1: ANALYZE DOCUMENT ==================== -->
+    <div id="tab-analyze" class="tab-panel space-y-6">
+
+      <!-- Input & Demo Scenarios Panel -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">انتخاب پرونده نمونه یا ورود متن / فایل علمی</h2>
+            <p class="text-xs text-slate-500 mt-0.5">یکی از ۶ سناریوی استاندارد زیر را اجرا کنید یا متن / فایل PDF پایان‌نامه و مقاله را برای تحلیل زنده وارد نمایید.</p>
+          </div>
+          <button type="button" id="clearBtn" class="text-xs text-slate-500 hover:text-rose-600 font-medium px-2.5 py-1 rounded-lg hover:bg-rose-50 transition cursor-pointer">
+            پاک کردن متن
+          </button>
+        </div>
+
+        <div id="demoCasesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 mb-5"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <div class="lg:col-span-8 flex flex-col">
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="docTitle" class="text-xs font-semibold text-slate-600">عنوان سند (اختیاری)</label>
+              <span id="wordCounter" class="text-[11px] text-slate-400">۰ واژه</span>
+            </div>
+            <input id="docTitle" type="text" placeholder="مثال: فصل اول و دوم پایان‌نامه یا مقاله ارسالی..."
+              class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 text-sm mb-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition" />
+            <textarea id="inputText" rows="7"
+              placeholder="متن علمی فارسی (به همراه بخش «فهرست منابع» در صورت وجود) را اینجا درج کنید..."
+              class="w-full flex-1 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-sm leading-7 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition resize-y"></textarea>
+          </div>
+
+          <div class="lg:col-span-4 flex flex-col justify-between gap-3">
+            <label id="dropZone" for="fileInput"
+              class="flex-1 border-2 border-dashed border-slate-300 hover:border-indigo-400 bg-slate-50/80 hover:bg-indigo-50/40 rounded-2xl p-5 flex flex-col items-center justify-center text-center cursor-pointer transition">
+              <svg class="w-10 h-10 text-indigo-500 mb-2" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+              </svg>
+              <span class="text-sm font-bold text-slate-700">بارگذاری فایل سند</span>
+              <span class="text-xs text-slate-500 mt-1">پشتیبانی از PDF، DOCX و TXT</span>
+              <span id="selectedFileName" class="mt-2.5 text-xs font-semibold text-indigo-600 hidden"></span>
+              <input id="fileInput" type="file" accept=".pdf,.docx,.txt" class="hidden" />
+            </label>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between">
+              <label for="checkCitations" class="text-xs font-semibold text-slate-700 cursor-pointer">
+                ممیزی برخط مراجع (Crossref + OpenAlex)
+              </label>
+              <input id="checkCitations" type="checkbox" checked class="w-4 h-4 accent-indigo-600 cursor-pointer" />
+            </div>
+
+            <button id="analyzeBtn" type="button"
+              class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-l from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-bold text-sm shadow-md shadow-indigo-600/20 flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-60">
+              <span id="analyzeBtnText">شروع ارزیابی چندلایه رادین</span>
+              <svg id="analyzeSpinner" class="hidden w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="errorBox" class="hidden mt-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 text-xs font-medium"></div>
+      </section>
+
+      <!-- Results Dashboard -->
+      <section id="resultsSection" class="hidden space-y-6">
+
+        <!-- Adversarial Tampering Banner + X-Ray Visualizer -->
+        <div id="tamperingBanner" class="hidden rounded-2xl bg-gradient-to-l from-slate-950 via-purple-950 to-rose-950 text-white p-5 shadow-lg border border-rose-400/40 space-y-3">
+          <div class="flex items-start gap-3">
+            <div class="p-2 rounded-xl bg-rose-500/20 border border-rose-400/30 shrink-0">
+              <svg class="w-6 h-6 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+              </svg>
+            </div>
+            <div class="flex-1">
+              <h3 class="text-sm font-extrabold text-amber-200">هشدار امنیتی: شناسایی حمله کاراکتری و تلاش برای فریب آشکارساز (Adversarial Tampering)</h3>
+              <ul id="tamperingFindings" class="mt-1.5 space-y-1 text-xs text-rose-100 list-disc list-inside"></ul>
+            </div>
+          </div>
+          <div id="tamperingXrayContainer" class="hidden rounded-xl bg-black/45 border border-white/15 p-3.5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-bold text-cyan-300">نمای اشعه ایکس (X-Ray) کاراکترهای پنهان کشف‌شده پیش از پاک‌سازی:</span>
+              <span class="text-[10px] text-slate-300">نشانه‌های قرمز/زرد توسط چشم انسان دیده نمی‌شوند</span>
+            </div>
+            <p id="tamperingXrayBox" class="text-xs leading-7 text-slate-100 break-words"></p>
+          </div>
+        </div>
+
+        <!-- Executive Row: Gauge + Verdict + Dual-Overlay Radar -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 flex flex-col justify-between">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+              <div class="sm:col-span-7">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">نتیجه تجمیع شواهد ۴ لایه</span>
+                <h2 id="verdictTitle" class="text-lg sm:text-xl font-black mt-1 text-slate-900"></h2>
+                <p id="verdictSummary" class="text-xs sm:text-sm text-slate-600 leading-6 mt-2"></p>
+              </div>
+              <div class="sm:col-span-5">
+                <div id="gaugeChart" class="w-full h-52"></div>
+              </div>
+            </div>
+
+            <div class="mt-3 pt-4 border-t border-slate-100 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                <span id="confidenceNote"></span>
+                <span id="processingMeta" class="font-mono text-[11px] bg-slate-100 px-2 py-0.5 rounded"></span>
+              </div>
+              <div id="disclaimerBox" class="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-[11px] text-slate-600 leading-5"></div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 flex flex-col">
+            <div class="flex items-center justify-between mb-1">
+              <h3 class="text-sm font-bold text-slate-900">رادار ۴ لایه در برابر خط پایه متون اصیل</h3>
+              <span class="text-[11px] text-slate-400">Apache ECharts</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mb-2">مقایسه پروفایل سند فعلی با میانگین متون اصیل فارسی پیش از ۲۰۲۲</p>
+            <div id="radarChart" class="w-full flex-1 min-h-[250px]"></div>
+          </div>
+        </div>
+
+        <!-- Document DNA Risk Strip (Interactive Heatmap) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">نقشه حرارتی DNA سند (پایش پیوسته ریسک از ابتدا تا انتهای متن)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">با کلیک روی هر بلوک از نوار حرارتی زیر، مستقیماً به همان جمله/بند در گزارش تبیین‌پذیر هدایت می‌شوید.</p>
+            </div>
+            <div class="flex items-center gap-2 text-[11px]">
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-2.5 rounded bg-emerald-500"></span>طبیعی</span>
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-2.5 rounded bg-amber-400"></span>مرزی</span>
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-2.5 rounded bg-rose-600"></span>ریسک بالا</span>
+            </div>
+          </div>
+          <div id="dnaHeatmapChart" class="w-full h-24"></div>
+        </div>
+
+        <!-- 4 Layer Detail Cards -->
+        <div id="layerCardsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+
+        <!-- SHAP Tornado Attribution + Sentence Heartbeat Combo -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 flex flex-col">
+            <div class="mb-2">
+              <h3 class="text-sm font-bold text-slate-900">تحلیل انتساب ویژگی (SHAP-Style Attribution)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">نشان می‌دهد کدام شواهد ریسک را بالا برده (قرمز) و کدام شواهد به نفع اصالت انسانی بوده‌اند (سبز).</p>
+            </div>
+            <div id="shapChart" class="w-full flex-1 min-h-[290px]"></div>
+          </div>
+
+          <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">نوسان‌پذیری جمله‌به‌جمله (Perplexity & Burstiness Heartbeat)</h3>
+                <p class="text-xs text-slate-500 mt-0.5">متن انسانی نوسان طبیعی بالایی دارد؛ متن ماشینی در ناحیه یکنواخت (قرمز کمرنگ) قفل می‌شود.</p>
+              </div>
+            </div>
+            <div id="heartbeatChart" class="w-full flex-1 min-h-[290px]"></div>
+          </div>
+        </div>
+
+        <!-- Explainable Text Viewer + Section Stylometry Chart -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">تحلیل تبیین‌پذیر متن (XAI Highlights)</h3>
+                <p class="text-xs text-slate-500 mt-0.5">امکان جابه‌جایی بین نمای پاراگرافی و هایلایت دقیق جمله‌به‌جمله</p>
+              </div>
+              <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-bold">
+                <button type="button" id="modeParaBtn" class="px-3 py-1 rounded-lg bg-white text-indigo-700 shadow-sm cursor-pointer transition">
+                  نمای پاراگرافی
+                </button>
+                <button type="button" id="modeSentBtn" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer transition">
+                  نمای جمله‌به‌جمله
+                </button>
+              </div>
+            </div>
+
+            <div id="paragraphsContainer" class="space-y-3 max-h-[520px] overflow-y-auto pl-1"></div>
+            <div id="sentencesContainer" class="hidden space-y-2 max-h-[520px] overflow-y-auto pl-1 leading-8 text-sm"></div>
+
+            <div id="paragraphInspector" class="mt-4 rounded-xl bg-slate-900 text-slate-100 p-4 text-xs hidden">
+              <div class="flex items-center justify-between mb-2">
+                <span id="inspectorTitle" class="font-bold text-indigo-300"></span>
+                <span id="inspectorScore" class="font-bold px-2 py-0.5 rounded bg-white/10"></span>
+              </div>
+              <ul id="inspectorReasons" class="space-y-1 list-disc list-inside text-slate-200 leading-5"></ul>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 flex flex-col">
+            <div class="mb-2">
+              <h3 class="text-sm font-bold text-slate-900">پایش تغییر سبک فصلی / بخشی (Stylometry)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">کشف جهش ناگهانی در کلمات کارکردی و تنوع واژگانی (TTR) میان بخش‌ها</p>
+            </div>
+            <div id="stylometryChart" class="w-full flex-1 min-h-[260px]"></div>
+            <div id="docStatsSummary" class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-4 gap-2 text-center"></div>
+          </div>
+        </div>
+
+        <!-- Live Reference Audit Table -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">کارنامه ممیزی برخط مراجع و کشف استنادهای جعلی (لایه ۴)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">تطبیق بلادرنگ DOI، عنوان و سال انتشار با پایگاه‌های علمی Crossref و OpenAlex</p>
+            </div>
+            <span id="citationSummaryBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-700"></span>
+          </div>
+
+          <div id="citationsEmpty" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-4 text-xs text-slate-500 text-center">
+            در این سند بخش «فهرست منابع / References» شناسایی نشد. برای آزمایش ممیزی استناد، سناریوی ۵ را انتخاب کنید یا منابع خود را در انتهای متن قرار دهید.
+          </div>
+
+          <div id="citationsTableWrapper" class="overflow-x-auto">
+            <table class="w-full text-right border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500 bg-slate-50">
+                  <th class="py-2.5 px-3 font-semibold w-10">#</th>
+                  <th class="py-2.5 px-3 font-semibold w-32">وضعیت</th>
+                  <th class="py-2.5 px-3 font-semibold">مرجع استخراج‌شده</th>
+                  <th class="py-2.5 px-3 font-semibold">منبع تطبیق / لینک</th>
+                  <th class="py-2.5 px-3 font-semibold">توضیح تبیین‌پذیر</th>
+                </tr>
+              </thead>
+              <tbody id="citationsTbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+    </div>
+
+    <!-- ==================== TAB 2: 6-SCENARIO BENCHMARK LAB ==================== -->
+    <div id="tab-benchmark" class="tab-panel hidden space-y-6">
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">آزمایشگاه ارزیابی همزمان ۶ سناریوی استاندارد (Benchmark Lab)</h2>
+            <p class="text-xs text-slate-500 mt-1">
+              اجرای یکپارچه هر ۶ سناریوی محک (اصیل، AI خام، ترجمه ماشینی، ویراستاری مجاز، استناد جعلی و حمله متخاصم) برای سنجش دقت تفکیک و نرخ مثبت کاذب در حضور کارگروه.
+            </p>
+          </div>
+          <button type="button" id="runBenchmarkBtn"
+            class="px-5 py-3 rounded-xl bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs sm:text-sm font-bold shadow-md flex items-center gap-2 cursor-pointer transition">
+            <span id="benchmarkBtnText">اجرای زنده بنچمارک ۶ سناریو</span>
+          </button>
+        </div>
+
+        <div id="benchmarkKpis" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5"></div>
+      </section>
+
+      <div id="benchmarkResultsBox" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+          <h3 class="text-sm font-bold text-slate-900 mb-1">نمودار مقایسه‌ای شاخص ریسک و لایه‌های ۴گانه در ۶ سناریو</h3>
+          <p class="text-xs text-slate-500 mb-3">نشان‌دهنده نرخ مثبت کاذب صفر درصد در متن اصیل، تفکیک ویراستاری مجاز و شکار دقیق تخلفات</p>
+          <div id="benchmarkChart" class="w-full h-80"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 overflow-x-auto">
+          <h3 class="text-sm font-bold text-slate-900 mb-3">جدول نتایج دقیق آزمون خودکار بنچمارک</h3>
+          <table class="w-full text-right border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500 bg-slate-50">
+                <th class="py-2.5 px-3">سناریو</th>
+                <th class="py-2.5 px-3">نتیجه مورد انتظار</th>
+                <th class="py-2.5 px-3">ریسک کل</th>
+                <th class="py-2.5 px-3">آماری</th>
+                <th class="py-2.5 px-3">سبک‌سنجی</th>
+                <th class="py-2.5 px-3">ترجمه</th>
+                <th class="py-2.5 px-3">مراجع</th>
+                <th class="py-2.5 px-3">وضعیت آزمون</th>
+              </tr>
+            </thead>
+            <tbody id="benchmarkTbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 3: HAMANANDJOO API INTEGRATION ==================== -->
+    <div id="tab-api" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-6 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-extrabold text-slate-900">معماری اتصال سرویس‌محور به سامانه همانندجو</h2>
+            <a href="/docs" target="_blank" class="text-xs font-bold px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white transition">
+              باز کردن Swagger UI (/docs)
+            </a>
+          </div>
+          <p class="text-xs text-slate-600 leading-6">
+            سامانه رادین به عنوان یک میکروسرویس مستقل با استاندارد OpenAPI طراحی شده است و سامانه ملی همانندجو می‌تواند تنها با یک فراخوانی HTTP POST فایل یا متن پایان‌نامه را ارسال کرده و کارنامه شواهد JSON را دریافت نماید.
+          </p>
+
+          <div>
+            <h4 class="text-xs font-bold text-slate-700 mb-1.5">نمونه فراخوانی استاندارد RESTful (cURL)</h4>
+            <pre dir="ltr" class="rounded-xl bg-slate-900 text-emerald-300 p-3.5 text-[11px] overflow-x-auto leading-5">curl -X POST http://localhost:8000/api/v1/analyze \
+  -H "Content-Type: application/json" \
+  -d '{"title": "فصل دوم رساله", "text": "متن علمی فارسی...", "check_citations": true}'</pre>
+          </div>
+
+          <div>
+            <h4 class="text-xs font-bold text-slate-700 mb-1.5">نمونه ادغام در بک‌اند پایتون (httpx)</h4>
+            <pre dir="ltr" class="rounded-xl bg-slate-900 text-sky-300 p-3.5 text-[11px] overflow-x-auto leading-5">import httpx
+
+resp = httpx.post(
+    "http://radin-service:8000/api/v1/analyze-file",
+    files={"file": open("thesis.pdf", "rb")},
+    data={"check_citations": "true"},
+)
+report = resp.json()
+print(report["overall_risk_score"], report["verdict_title"])</pre>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-bold text-slate-900">خروجی زنده JSON آخرین تحلیل</h3>
+            <span class="text-[11px] text-slate-400">Schema v0.9</span>
+          </div>
+          <pre id="liveJsonOutput" dir="ltr" class="flex-1 rounded-xl bg-slate-950 text-slate-200 p-3.5 text-[11px] overflow-auto max-h-[420px] leading-5">ابتدا در تب «تحلیل و ارزیابی سند» یک نمونه را اجرا کنید تا ساختار کامل JSON خروجی برای اتصال به همانندجو اینجا نمایش داده شود.</pre>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
